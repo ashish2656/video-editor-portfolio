@@ -47,41 +47,22 @@ export default function AboutSection() {
           ref={ref}
           className="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center"
         >
-        {/* Left: Photo placeholder */}
+        {/* Left: Experience Badge */}
         <motion.div
           initial={{ opacity: 0, x: -60 }}
           animate={isInView ? { opacity: 1, x: 0 } : {}}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="relative"
+          className="relative flex items-center justify-center"
         >
-          <div className="relative aspect-[4/5] max-w-sm mx-auto">
-            {/* Red border frame */}
-            <div className="absolute -inset-3 border border-crimson/60" />
-            <div className="absolute -inset-6 border border-crimson/20" />
-            <div className="w-full h-full bg-navy overflow-hidden relative">
-              <img
-                src="https://images.pexels.com/photos/3760316/pexels-photo-3760316.jpeg?auto=compress&cs=tinysrgb&w=600"
-                alt="Ashish Dodiya — Video Editor"
-                className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700"
-              />
-              {/* Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-            </div>
-            {/* Corner accents */}
-            <div className="absolute -top-3 -left-3 w-6 h-6 border-t-2 border-l-2 border-crimson" />
-            <div className="absolute -top-3 -right-3 w-6 h-6 border-t-2 border-r-2 border-crimson" />
-            <div className="absolute -bottom-3 -left-3 w-6 h-6 border-b-2 border-l-2 border-crimson" />
-            <div className="absolute -bottom-3 -right-3 w-6 h-6 border-b-2 border-r-2 border-crimson" />
-          </div>
-          {/* Experience badge */}
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
             animate={isInView ? { scale: 1, opacity: 1 } : {}}
-            transition={{ delay: 0.4, duration: 0.5 }}
-            className="absolute -bottom-6 -right-4 bg-crimson px-5 py-3 hidden md:block"
+            transition={{ delay: 0.3, duration: 0.6 }}
+            className="bg-crimson/10 border border-crimson/40 px-8 py-12 rounded-lg backdrop-blur-sm"
           >
-            <p className="font-bebas text-2xl text-white leading-none">5+</p>
-            <p className="font-body text-[10px] text-white/80 tracking-widest uppercase">Years Editing</p>
+            <p className="font-bebas text-6xl text-crimson leading-none mb-3">6</p>
+            <p className="font-body text-xs text-white/70 tracking-[0.3em] uppercase font-medium">Months Experience</p>
+            <p className="font-body text-xs text-white/60 tracking-wide mt-4 text-center">Professional Video Editing</p>
           </motion.div>
         </motion.div>
 
