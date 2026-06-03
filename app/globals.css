@@ -127,7 +127,7 @@ body::before {
   height: 0;
   overflow: hidden;
 }
-.video-embed iframe {
+.video-embed video {
   position: absolute;
   top: 0;
   left: 0;

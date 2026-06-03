@@ -3,13 +3,13 @@
 import { useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { use3dScroll } from '@/hooks/use3dScroll';
-import { Youtube, Instagram, Linkedin, Mail, Send, CheckCircle } from 'lucide-react';
+import { Instagram, Linkedin, Mail, Send, CheckCircle, MessageCircle } from 'lucide-react';
 
 const socials = [
-  { icon: Youtube, label: 'YouTube', href: '#' },
   { icon: Instagram, label: 'Instagram', href: '#' },
   { icon: Linkedin, label: 'LinkedIn', href: '#' },
-  { icon: Mail, label: 'Email', href: 'mailto:ashish@example.com' },
+  { icon: Mail, label: 'Email', href: 'mailto:ashishdodiya5151@gmail.com' },
+  { icon: MessageCircle, label: 'WhatsApp', href: 'https://wa.me/919601452032' },
 ];
 
 export default function ContactSection() {
@@ -33,9 +33,31 @@ export default function ContactSection() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 1000));
-    setLoading(false);
-    setSubmitted(true);
+    
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(form),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setSubmitted(true);
+        setForm({ name: '', email: '', message: '' });
+      } else {
+        console.error('Error:', data.error);
+        alert('Failed to send message. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      alert('An error occurred. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -185,6 +207,21 @@ export default function ContactSection() {
               <Icon size={18} />
             </a>
           ))}
+        </motion.div>
+
+        {/* Contact Info */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ delay: 0.6 }}
+          className="mt-12 pt-8 border-t border-white/10"
+        >
+          <p className="font-body text-white/60 text-sm mb-2">
+            📧 Email: <a href="mailto:ashishdodiya5151@gmail.com" className="text-blue hover:text-crimson transition-colors">ashishdodiya5151@gmail.com</a>
+          </p>
+          <p className="font-body text-white/60 text-sm">
+            📱 WhatsApp only: <a href="https://wa.me/919601452032" className="text-blue hover:text-crimson transition-colors">+91 9601452032</a>
+          </p>
         </motion.div>
         </div>
       </motion.div>

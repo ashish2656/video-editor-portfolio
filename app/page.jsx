@@ -7,8 +7,13 @@ import PortfolioSection from '@/components/PortfolioSection';
 import ContactSection from '@/components/ContactSection';
 import Footer from '@/components/Footer';
 import CustomCursor from '@/components/CustomCursor';
+import { getDemoVideos } from '@/lib/demoVideos';
 
-export default function Home() {
+export const dynamic = 'force-dynamic';
+
+export default async function Home() {
+  const demoVideos = await getDemoVideos();
+
   return (
     <>
       <CustomCursor />
@@ -17,7 +22,7 @@ export default function Home() {
         <HeroSection />
         <AboutSection />
         <SkillsSection />
-        <DaVinciSection />
+        <DaVinciSection initialDemoVideos={demoVideos} />
         <PortfolioSection />
         <ContactSection />
       </main>

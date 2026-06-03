@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { use3dScroll } from '@/hooks/use3dScroll';
 import {
@@ -50,7 +50,7 @@ const modules = [
     id: 'deliver',
     label: 'Deliver',
     color: '#22C55E',
-    desc: 'Multi-format export engine with render queue, YouTube/Vimeo upload, Netflix delivery specs, IMF packaging, and full codec support from H.264 to BRAW.',
+    desc: 'Multi-format export engine with render queue, platform upload, Netflix delivery specs, IMF packaging, and full codec support from H.264 to BRAW.',
   },
 ];
 
@@ -66,28 +66,12 @@ const features = [
   { icon: Cpu, label: 'AI Super Scale & Noise Reduction' },
 ];
 
-const demoVideos = [
-  {
-    id: '3G7UJDkMD2g',
-    label: 'Color Grading Demo',
-    tag: 'Color Page',
-  },
-  {
-    id: 'O-Y7yBfPfCA',
-    label: 'Fusion Motion Graphics',
-    tag: 'Fusion Page',
-  },
-  {
-    id: 'MdD6lGHLBKw',
-    label: 'Edit Workflow',
-    tag: 'Edit Page',
-  },
-];
-
-export default function DaVinciSection() {
+export default function DaVinciSection({ initialDemoVideos = [] }) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-60px' });
   const [activeModule, setActiveModule] = useState('color');
+  const [demoVideos, setDemoVideos] = useState(initialDemoVideos);
+  const [workVideos, setWorkVideos] = useState([]);
 
   const { ref: scrollRef, transforms } = use3dScroll({
     rotateXRange: [0, -12],
@@ -99,6 +83,58 @@ export default function DaVinciSection() {
   });
 
   const active = modules.find((m) => m.id === activeModule);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadDemoVideos = async () => {
+      try {
+        const response = await fetch('/api/demo-videos', { cache: 'no-store' });
+
+        if (!response.ok) {
+          return;
+        }
+
+        const data = await response.json();
+
+        if (isMounted && Array.isArray(data.videos)) {
+          setDemoVideos(data.videos);
+        }
+      } catch {
+        // Keep the server-rendered list if a refresh request fails.
+      }
+    };
+
+    const loadWorkVideos = async () => {
+      try {
+        const response = await fetch('/api/work-videos', { cache: 'no-store' });
+
+        if (!response.ok) {
+          return;
+        }
+
+        const data = await response.json();
+
+        if (isMounted && Array.isArray(data.videos)) {
+          setWorkVideos(data.videos);
+        }
+      } catch {
+        // Keep the existing work videos if a refresh request fails.
+      }
+    };
+
+    loadDemoVideos();
+    loadWorkVideos();
+    const refreshId = window.setInterval(() => {
+      loadDemoVideos();
+      loadWorkVideos();
+    }, 10000);
+
+    return () => {
+      isMounted = false;
+      window.clearInterval(refreshId);
+    };
+  }, []);
 
   return (
     <section id="davinci" className="relative py-28 bg-noir overflow-hidden" ref={ref}>
@@ -224,45 +260,86 @@ export default function DaVinciSection() {
         </motion.div>
 
         {/* Demo Videos */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.5 }}
-          className="mb-20"
-        >
-          <h3 className="font-bebas text-2xl tracking-widest text-white/60 mb-6 uppercase">
-            Demo Videos
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {demoVideos.map((v) => (
-              <div key={v.id} className="group">
-                <div className="relative border border-white/10 group-hover:border-blue/40 transition-colors duration-300">
-                  <div className="video-embed">
-                    <iframe
-                      src={`https://www.youtube.com/embed/${v.id}`}
-                      title={v.label}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      className="rounded-none"
-                    />
+        {demoVideos.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ delay: 0.5 }}
+            className="mb-20"
+          >
+            <h3 className="font-bebas text-2xl tracking-widest text-white/60 mb-6 uppercase">
+              Demo Videos
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {demoVideos.map((v) => (
+                <div key={v.fileName} className="group">
+                  <div className="relative border border-white/10 bg-black group-hover:border-blue/40 transition-colors duration-300">
+                    <div className="video-embed">
+                      <video
+                        src={v.src}
+                        title={v.label}
+                        controls
+                        preload="metadata"
+                        playsInline
+                        className="rounded-none"
+                      />
+                    </div>
+                  </div>
+                  <div className="mt-3 flex items-center gap-2">
+                    <span className="font-body text-[10px] tracking-widest uppercase text-crimson border border-crimson/40 px-2 py-[2px]">
+                      {v.tag}
+                    </span>
+                    <span className="font-body text-sm text-white/70">{v.label}</span>
                   </div>
                 </div>
-                <div className="mt-3 flex items-center gap-2">
-                  <span className="font-body text-[10px] tracking-widest uppercase text-crimson border border-crimson/40 px-2 py-[2px]">
-                    {v.tag}
-                  </span>
-                  <span className="font-body text-sm text-white/70">{v.label}</span>
+              ))}
+            </div>
+          </motion.div>
+        )}
+
+        {/* Work Videos */}
+        {workVideos.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ delay: 0.55 }}
+            className="mb-20"
+          >
+            <h3 className="font-bebas text-2xl tracking-widest text-white/60 mb-6 uppercase">
+              Work Videos
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {workVideos.map((v) => (
+                <div key={v.fileName} className="group">
+                  <div className="relative border border-white/10 bg-black group-hover:border-blue/40 transition-colors duration-300">
+                    <div className="video-embed">
+                      <video
+                        src={v.src}
+                        title={v.label}
+                        controls
+                        preload="metadata"
+                        playsInline
+                        className="rounded-none"
+                      />
+                    </div>
+                  </div>
+                  <div className="mt-3 flex items-center gap-2">
+                    <span className="font-body text-[10px] tracking-widest uppercase text-blue border border-blue/40 px-2 py-[2px]">
+                      {v.tag}
+                    </span>
+                    <span className="font-body text-sm text-white/70">{v.label}</span>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        )}
 
         {/* Why I Use It */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 0.6 }}
+          transition={{ delay: 0.65 }}
           className="relative p-8 border border-crimson/20 bg-crimson/5"
         >
           <div className="absolute top-0 left-8 -translate-y-1/2 bg-noir px-3">
