@@ -47,23 +47,32 @@ export default function AboutSection() {
           ref={ref}
           className="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center"
         >
-        {/* Left: Experience Badge */}
+        {/* Left: Photo */}
         <motion.div
           initial={{ opacity: 0, x: -60 }}
           animate={isInView ? { opacity: 1, x: 0 } : {}}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="relative flex items-center justify-center"
+          className="relative"
         >
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={isInView ? { scale: 1, opacity: 1 } : {}}
-            transition={{ delay: 0.3, duration: 0.6 }}
-            className="bg-crimson/10 border border-crimson/40 px-8 py-12 rounded-lg backdrop-blur-sm"
-          >
-            <p className="font-bebas text-6xl text-crimson leading-none mb-3">6</p>
-            <p className="font-body text-xs text-white/70 tracking-[0.3em] uppercase font-medium">Months Experience</p>
-            <p className="font-body text-xs text-white/60 tracking-wide mt-4 text-center">Professional Video Editing</p>
-          </motion.div>
+          <div className="relative aspect-[3/4] max-w-sm mx-auto">
+            {/* Border frame */}
+            <div className="absolute -inset-4 border border-crimson/50" />
+            <div className="absolute -inset-8 border border-crimson/20" />
+            <div className="w-full h-full bg-navy overflow-hidden relative rounded-lg">
+              <img
+                src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=600&q=80"
+                alt="Ashish Dodiya — Video Editor"
+                className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+              />
+              {/* Overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+            </div>
+            {/* Corner accents */}
+            <div className="absolute -top-4 -left-4 w-8 h-8 border-t-2 border-l-2 border-crimson" />
+            <div className="absolute -top-4 -right-4 w-8 h-8 border-t-2 border-r-2 border-crimson" />
+            <div className="absolute -bottom-4 -left-4 w-8 h-8 border-b-2 border-l-2 border-crimson" />
+            <div className="absolute -bottom-4 -right-4 w-8 h-8 border-b-2 border-r-2 border-crimson" />
+          </div>
         </motion.div>
 
         {/* Right: Text content */}
