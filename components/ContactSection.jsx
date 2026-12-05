@@ -33,23 +33,19 @@ export default function ContactSection() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(form),
-      });
 
-      const data = await response.json();
+    try {
+      const response = await fetch('/__forms.html', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ 'form-name': 'contact', ...form }).toString(),
+      });
 
       if (response.ok) {
         setSubmitted(true);
         setForm({ name: '', email: '', message: '' });
       } else {
-        console.error('Error:', data.error);
+        console.error('Form submission error:', response.status);
         alert('Failed to send message. Please try again.');
       }
     } catch (error) {
@@ -125,7 +121,11 @@ export default function ContactSection() {
               <p className="font-body text-white/60 text-sm">I'll get back to you within 24 hours.</p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4 text-left">
+            <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" onSubmit={handleSubmit} className="flex flex-col gap-4 text-left">
+              <input type="hidden" name="form-name" value="contact" />
+              <p style={{ display: 'none' }}>
+                <label>Don't fill this out: <input name="bot-field" /></label>
+              </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block font-body text-xs tracking-widest uppercase text-white/50 mb-2">
